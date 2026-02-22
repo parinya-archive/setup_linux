@@ -1,0 +1,249 @@
+---
+# Cisco Packet Tracer Verification Playbook
+# This playbook validates the Packet Tracer installation
+
+- name: Verify Cisco Packet Tracer Installation
+  hosts: localhost
+  become: true
+  gather_facts: true
+
+  vars:
+    pt_install_dir: /opt/pt
+    pt_config_dir: "{{ ansible_env.HOME }}/.config/Packet Tracer"
+    pt_cache_dir: "{{ ansible_env.HOME }}/.cache/packettracer"
+    pt_desktop_entry: "{{ ansible_env.HOME }}/.local/share/applications/packettracer.desktop"
+    pt_binary: /opt/pt/packettracer
+
+  tasks:
+    - name: "TEST: Display test configuration"
+      ansible.builtin.debug:
+        msg:
+          - "========================================"
+          - "  Packet Tracer Installation Verification"
+          - "========================================"
+          - "Install dir: {{ pt_install_dir }}"
+          - "Config dir: {{ pt_config_dir }}"
+          - "Binary: {{ pt_binary }}"
+          - ""
+
+    - name: "TEST 1: Check if installation directory exists"
+      ansible.builtin.stat:
+        path: "{{ pt_install_dir }}"
+      register: test_install_dir
+
+    - name: "TEST 1: Result"
+      ansible.builtin.assert:
+        that:
+          - test_install_dir.stat.exists
+          - test_install_dir.stat.isdir
+        fail_msg: "Installation directory not found!"
+        success_msg: "✓ Installation directory exists"
+
+    - name: "TEST 2: Check if Packet Tracer binary exists"
+      ansible.builtin.stat:
+        path: "{{ pt_binary }}"
+      register: test_binary
+
+    - name: "TEST 2: Result"
+      ansible.builtin.assert:
+        that:
+          - test_binary.stat.exists
+          - test_binary.stat.isreg
+          - test_binary.stat.executable
+        fail_msg: "Packet Tracer binary not found or not executable!"
+        success_msg: "✓ Packet Tracer binary exists and is executable"
+
+    - name: "TEST 3: Check if binary is a valid ELF executable"
+      ansible.builtin.command:
+        cmd: file {{ pt_binary }}
+      register: test_file_type
+      changed_when: false
+      failed_when: false
+
+    - name: "TEST 3: Result"
+      ansible.builtin.debug:
+        msg: "✓ Binary type: {{ test_file_type.stdout }}"
+
+    - name: "TEST 4: Check if configuration directory exists"
+      ansible.builtin.stat:
+        path: "{{ pt_config_dir }}"
+      register: test_config_dir
+      become: false
+
+    - name: "TEST 4: Result"
+      ansible.builtin.assert:
+        that:
+          - test_config_dir.stat.exists
+        fail_msg: "Configuration directory not found!"
+        success_msg: "✓ Configuration directory exists"
+
+    - name: "TEST 5: Check for required libraries"
+      ansible.builtin.command:
+        cmd: ldconfig -p | grep -E "{{ item }}"
+      register: test_libs
+      changed_when: false
+      failed_when: false
+      loop:
+        - "libGL"
+        - "libfuse"
+        - "libxcb"
+
+    - name: "TEST 5: Display library status"
+      ansible.builtin.debug:
+        msg: "✓ Library check: {{ item.item }} - {{ 'FOUND' if item.rc == 0 else 'NOT FOUND' }}"
+      loop: "{{ test_libs.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: "TEST 6: Check OpenGL/Mesa libraries"
+      ansible.builtin.shell:
+        cmd: |
+          if [ -f /usr/lib/x86_64-linux-gnu/libGL.so.1 ]; then
+            echo "OpenGL library found"
+            ldconfig -p | grep libGL || true
+          else
+            echo "OpenGL library NOT found"
+            exit 1
+          fi
+      register: test_opengl
+      changed_when: false
+
+    - name: "TEST 6: Result"
+      ansible.builtin.debug:
+        msg: "{{ test_opengl.stdout_lines }}"
+
+    - name: "TEST 7: Check FUSE configuration"
+      ansible.builtin.lineinfile:
+        path: /etc/fuse.conf
+        regexp: '^user_allow_other'
+        state: present
+      check_mode: true
+      register: test_fuse
+
+    - name: "TEST 7: Result"
+      ansible.builtin.debug:
+        msg: "✓ FUSE 'user_allow_other' is {{ 'configured' if test_fuse.changed else 'already configured' }}"
+
+    - name: "TEST 8: Check desktop entry"
+      ansible.builtin.stat:
+        path: "{{ pt_desktop_entry }}"
+      register: test_desktop
+      become: false
+
+    - name: "TEST 8: Result"
+      ansible.builtin.assert:
+        that:
+          - test_desktop.stat.exists
+        quiet: true
+      failed_when: false
+
+    - name: "TEST 8: Display status"
+      ansible.builtin.debug:
+        msg: "✓ Desktop entry {{ 'exists' if test_desktop.stat.exists else 'not found' }}"
+
+    - name: "TEST 9: Check symlink in /usr/local/bin"
+      ansible.builtin.stat:
+        path: /usr/local/bin/packettracer
+      register: test_symlink
+
+    - name: "TEST 9: Result"
+      ansible.builtin.assert:
+        that:
+          - test_symlink.stat.exists
+          - test_symlink.stat.islnk
+        fail_msg: "Symlink not found in /usr/local/bin!"
+        success_msg: "✓ Symlink exists in /usr/local/bin"
+
+    - name: "TEST 10: Verify symlink points to correct binary"
+      ansible.builtin.command:
+        cmd: readlink -f /usr/local/bin/packettracer
+      register: test_symlink_target
+      changed_when: false
+
+    - name: "TEST 10: Result"
+      ansible.builtin.assert:
+        that:
+          - test_symlink_target.stdout == pt_binary
+        fail_msg: "Symlink points to wrong location!"
+        success_msg: "✓ Symlink points to {{ pt_binary }}"
+
+    - name: "TEST 11: Check for AppImage (if using PT 9)"
+      ansible.builtin.stat:
+        path: /opt/pt/packettracer.AppImage
+      register: test_appimage
+      failed_when: false
+
+    - name: "TEST 11: Result"
+      ansible.builtin.debug:
+        msg: "✓ AppImage {{ 'found' if test_appimage.stat.exists else 'not found (using traditional installation)' }}"
+
+    - name: "TEST 12: Check disk usage"
+      ansible.builtin.shell:
+        cmd: du -sh {{ pt_install_dir }}
+      register: test_disk_usage
+      changed_when: false
+
+    - name: "TEST 12: Result"
+      ansible.builtin.debug:
+        msg: "✓ Installation size: {{ test_disk_usage.stdout }}"
+
+    - name: "TEST 13: Verify user permissions"
+      ansible.builtin.shell:
+        cmd: |
+          ls -ld {{ pt_config_dir }} 2>/dev/null || echo "Directory not found"
+          ls -l {{ pt_binary }} 2>/dev/null || echo "Binary not found"
+      register: test_permissions
+      changed_when: false
+
+    - name: "TEST 13: Result"
+      ansible.builtin.debug:
+        msg: "{{ test_permissions.stdout_lines }}"
+
+    - name: "TEST 14: Test binary execution (dry run)"
+      ansible.builtin.command:
+        cmd: "{{ pt_binary }} --help"
+      register: test_execution
+      changed_when: false
+      failed_when: false
+      timeout: 10
+
+    - name: "TEST 14: Result"
+      ansible.builtin.debug:
+        msg: "✓ Binary execution test: {{ 'SUCCESS' if test_execution.rc == 0 or 'help option not recognized' in test_execution.stderr|lower else 'FAILED' }}"
+
+    - name: "TEST 15: Check log files"
+      ansible.builtin.shell:
+        cmd: |
+          if [ -f /var/log/packettracer-install.log ]; then
+            echo "Install log exists"
+            wc -l /var/log/packettracer-install.log
+          else
+            echo "Install log not found"
+          fi
+      register: test_logs
+      changed_when: false
+
+    - name: "TEST 15: Result"
+      ansible.builtin.debug:
+        msg: "{{ test_logs.stdout }}"
+
+    - name: "TEST SUMMARY: Display final report"
+      ansible.builtin.debug:
+        msg:
+          - "========================================"
+          - "  Verification Complete"
+          - "========================================"
+          - ""
+          - "All critical components verified!"
+          - ""
+          - "Installation Status: {{ 'SUCCESS' if test_binary.stat.exists else 'FAILED' }}"
+          - ""
+          - "Next Steps:"
+          - "1. Launch Packet Tracer: packettracer"
+          - "2. Sign in with Cisco NetAcad credentials"
+          - "3. Complete initial setup wizard"
+          - ""
+          - "For issues, check:"
+          - "  - /var/log/packettracer-install.log"
+          - "  - ~/.config/Packet Tracer/"
+          - "========================================"

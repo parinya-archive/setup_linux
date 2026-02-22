@@ -1,0 +1,66 @@
+---
+# defaults file for pinya.cisco_packet_tracer.packet_tracer
+# Cisco Packet Tracer 9 Installation Role for Ubuntu 24.04 LTS
+
+# Packet Tracer version and download settings
+pt_version: "9.0.0"
+pt_deb_filename: "CiscoPacketTracer_900_Ubuntu_64bit.deb"
+pt_download_url: ""  # Set if auto-download from Cisco is available
+pt_local_path: "{{ ansible_env.HOME }}/Downloads/{{ pt_deb_filename }}"
+
+# Installation directories
+pt_install_dir: "/opt/pt"
+pt_config_dir: "{{ ansible_env.HOME }}/.config/Packet Tracer"
+pt_cache_dir: "{{ ansible_env.HOME }}/.cache/packettracer"
+pt_local_bin: "/usr/local/bin/packettracer"
+
+# User settings
+pt_user: "{{ ansible_env.USER }}"
+pt_user_group: "{{ ansible_env.USER }}"
+
+# Dependency management
+pt_auto_fix_dependencies: true
+pt_use_github_fallback: true
+pt_github_repo: "https://github.com/farhatizakaria/packet-tracer-ubuntu-deps.git"
+pt_tmp_repo_dir: "/tmp/pt-ubuntu-deps"
+
+# Ubuntu 24.04 LTS (Noble Numbat) specific settings
+pt_noble_compat_mode: true
+pt_install_libgl_mesa_glx: true  # Install from Ubuntu 22.04 workaround
+pt_install_libfuse2: true  # Required for AppImage support
+
+# EULA handling
+pt_auto_accept_eula: true
+pt_skip_eula_display: true
+
+# Desktop integration
+pt_create_desktop_entry: true
+pt_desktop_entry_path: "{{ ansible_env.HOME }}/.local/share/applications"
+pt_icon_path: "{{ ansible_env.HOME }}/.local/share/icons/hicolor/256x256/apps"
+
+# FUSE configuration
+pt_configure_fuse: true
+pt_fuse_conf_path: "/etc/fuse.conf"
+pt_fuse_user_allow_other: true
+
+# Distrobox/Container support
+pt_distrobox_mode: false
+pt_export_app: true
+
+# Verification and checksum
+pt_verify_checksum: false
+pt_checksum_algorithm: "sha256"
+pt_expected_checksum: ""  # Set to verify integrity
+
+# Cleanup
+pt_cleanup_temp_files: true
+pt_keep_downloaded_deb: false
+
+# Logging
+pt_log_level: "info"  # debug, info, warning, error
+pt_log_file: "/var/log/packettracer-install.log"
+
+# Installation options
+pt_install_method: "deb"  # deb or appimage
+pt_force_reinstall: false
+pt_fix_broken: true

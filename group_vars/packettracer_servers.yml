@@ -1,0 +1,129 @@
+---
+# Group variables for Packet Tracer servers
+# These variables apply to all hosts in the packettracer_servers group
+
+# ============================================
+# Packet Tracer Installation Settings
+# ============================================
+
+# Version configuration
+pt_version: "9.0.0"
+pt_deb_filename: "CiscoPacketTracer_900_Ubuntu_64bit.deb"
+
+# Download and source configuration
+pt_download_url: ""
+pt_local_path: "{{ ansible_env.HOME }}/Downloads/{{ pt_deb_filename }}"
+
+# User configuration
+pt_user: "{{ ansible_env.USER }}"
+pt_user_group: "{{ ansible_env.USER }}"
+
+# ============================================
+# Ubuntu 24.04 LTS Noble Numbat Compatibility
+# ============================================
+
+# Enable compatibility mode for Ubuntu 24.04
+pt_noble_compat_mode: true
+
+# Dependency management
+pt_auto_fix_dependencies: true
+pt_use_github_fallback: true
+pt_github_repo: "https://github.com/farhatizakaria/packet-tracer-ubuntu-deps.git"
+pt_tmp_repo_dir: "/tmp/pt-ubuntu-deps"
+
+# Package installation flags
+pt_install_libgl_mesa_glx: true
+pt_install_libfuse2: true
+
+# ============================================
+# EULA and Installation Options
+# ============================================
+
+pt_auto_accept_eula: true
+pt_skip_eula_display: true
+
+# ============================================
+# Desktop and GUI Integration
+# ============================================
+
+pt_create_desktop_entry: true
+pt_desktop_entry_path: "{{ ansible_env.HOME }}/.local/share/applications"
+pt_icon_path: "{{ ansible_env.HOME }}/.local/share/icons/hicolor/256x256/apps"
+
+# ============================================
+# FUSE Configuration (for AppImage)
+# ============================================
+
+pt_configure_fuse: true
+pt_fuse_conf_path: "/etc/fuse.conf"
+pt_fuse_user_allow_other: true
+
+# ============================================
+# Container/Distrobox Support
+# ============================================
+
+pt_distrobox_mode: false
+pt_export_app: true
+
+# ============================================
+# Verification and Security
+# ============================================
+
+pt_verify_checksum: false
+pt_checksum_algorithm: "sha256"
+pt_expected_checksum: ""
+
+# ============================================
+# Cleanup Options
+# ============================================
+
+pt_cleanup_temp_files: true
+pt_keep_downloaded_deb: false
+
+# ============================================
+# System Requirements Validation
+# ============================================
+
+pt_min_ram_mb: 4096
+pt_min_disk_mb: 1500
+pt_supported_architectures:
+  - x86_64
+  - amd64
+
+# ============================================
+# Advanced Installation Options
+# ============================================
+
+pt_install_method: "deb"
+pt_force_reinstall: false
+pt_fix_broken: true
+
+# ============================================
+# Logging and Debugging
+# ============================================
+
+pt_log_level: "info"
+pt_log_file: "/var/log/packettracer-install.log"
+pt_enable_debug: false
+
+# ============================================
+# Desktop Entry Configuration
+# ============================================
+
+pt_app_name: "Cisco Packet Tracer"
+pt_app_comment: "Network Simulator and Visualizer"
+pt_app_categories:
+  - Network
+  - Education
+  - Development
+
+pt_mime_types:
+  - application/x-pkt
+  - application/x-pka
+  - application/x-pkz
+
+# ============================================
+# Locale and Internationalization
+# ============================================
+
+pt_locale: "{{ ansible_env.LANG | default('en_US.UTF-8') }}"

@@ -1,0 +1,21 @@
+[Desktop Entry]
+Name=Cisco Packet Tracer {{ pt_version }}
+Name[th]=ซิสโก้ แพ็กเก็ต เทรเซอร์ {{ pt_version }}
+Comment=Cisco Network Simulator and Visualizer
+Comment[th]=โปรแกรมจำลองเครือข่ายของซิสโก้
+GenericName=Network Simulator
+GenericName[th]=โปรแกรมจำลองเครือข่าย
+Exec=/opt/pt/packettracer --no-sandbox %u
+TryExec=/opt/pt/packettracer
+Icon={{ pt_icon_path }}/packettracer.png
+Terminal=false
+Type=Application
+Categories=Network;Education;Development;Debugger;
+Keywords=Network;Cisco;Simulation;Education;Networking;
+Keywords[th]=เครือข่าย;ซิสโก้;จำลอง;การศึกษา;
+MimeType=application/x-pkt;application/x-pka;application/x-pkz;
+StartupNotify=true
+StartupWMClass=packettracer
+PrefersNonDefaultGPU=true
+X-KDE-SubstituteUID=false
+X-KDE-Username=

@@ -1,0 +1,130 @@
+---
+# Cisco Packet Tracer 9 Installation Playbook for Ubuntu 24.04 LTS
+# Author: parinya
+# Description: Automated installation of Cisco Packet Tracer with Ubuntu 24.04 Noble Numbat compatibility
+
+- name: Install Cisco Packet Tracer 9 on Ubuntu 24.04 LTS
+  hosts: packettracer_servers
+  become: true
+  gather_facts: true
+
+  # Pre-tasks validation
+  pre_tasks:
+    - name: "PT: Validate target system"
+      ansible.builtin.assert:
+        that:
+          - ansible_distribution == 'Ubuntu'
+          - ansible_distribution_version is version('20.04', '>=')
+          - ansible_architecture in ['x86_64', 'amd64']
+        fail_msg: |
+          This playbook requires:
+          - Ubuntu 20.04 LTS or later
+          - x86_64/amd64 architecture
+          Current system: {{ ansible_distribution }} {{ ansible_distribution_version }} ({{ ansible_architecture }})
+        success_msg: "System validation passed: {{ ansible_distribution }} {{ ansible_distribution_version }} ({{ ansible_architecture }})"
+
+    - name: "PT: Check available disk space"
+      ansible.builtin.shell: |
+        df -BM /opt | tail -1 | awk '{print $4}' | sed 's/[^0-9]//g'
+      register: pt_disk_space
+      changed_when: false
+
+    - name: "PT: Validate disk space"
+      ansible.builtin.assert:
+        that:
+          - pt_disk_space.stdout | int >= 1500
+        fail_msg: "Insufficient disk space. Requires at least 1.5GB free space in /opt"
+        success_msg: "Sufficient disk space available: {{ pt_disk_space.stdout }}MB"
+
+    - name: "PT: Display installation information"
+      ansible.builtin.debug:
+        msg:
+          - "========================================"
+          - "  Cisco Packet Tracer 9 Installation"
+          - "========================================"
+          - "Target hosts: {{ ansible_play_hosts | join(', ') }}"
+          - "Ansible user: {{ ansible_user_id }}"
+          - "Become method: {{ ansible_become_method }}"
+          - "Python version: {{ ansible_python.version.major }}.{{ ansible_python.version.minor }}"
+          - "========================================"
+
+  # Main role application
+  roles:
+    - role: packet_tracer
+      vars:
+        pt_version: "9.0.0"
+        pt_deb_filename: "CiscoPacketTracer_900_Ubuntu_64bit.deb"
+        pt_noble_compat_mode: true
+        pt_auto_accept_eula: true
+        pt_create_desktop_entry: true
+        pt_configure_fuse: true
+        pt_cleanup_temp_files: true
+      tags: ['pt', 'packettracer', 'install']
+
+  # Post-tasks verification
+  post_tasks:
+    - name: "PT: Verify Packet Tracer installation"
+      block:
+        - name: "PT: Check if Packet Tracer binary exists"
+          ansible.builtin.stat:
+            path: /opt/pt/packettracer
+          register: pt_binary
+
+        - name: "PT: Check if desktop entry exists"
+          ansible.builtin.stat:
+            path: "{{ ansible_env.HOME }}/.local/share/applications/packettracer.desktop"
+          register: pt_desktop
+          become: false
+
+        - name: "PT: Display installation results"
+          ansible.builtin.debug:
+            msg:
+              - "========================================"
+              - "  Installation Summary"
+              - "========================================"
+              - "Binary installed: {{ pt_binary.stat.exists }}"
+              - "Desktop entry: {{ pt_desktop.stat.exists }}"
+              - "Installation directory: /opt/pt"
+              - "Configuration directory: ~/.config/Packet Tracer"
+              - ""
+              - "To launch Packet Tracer, use:"
+              - "  packettracer"
+              - ""
+              - "Or from your desktop application menu."
+              - "========================================"
+
+      rescue:
+        - name: "PT: Installation verification failed"
+          ansible.builtin.debug:
+            msg: |
+              WARNING: Installation verification encountered issues.
+              Please check the log file for details: /var/log/packettracer-install.log
+
+    - name: "PT: Display post-installation notes"
+      ansible.builtin.debug:
+        msg:
+          - ""
+          - "========================================"
+          - "  Post-Installation Notes"
+          - "========================================"
+          - ""
+          - "1. First Launch:"
+          - "   - Launch Packet Tracer from your application menu"
+          - "   - Or run: packettracer"
+          - "   - You may need to accept EULA on first run"
+          - ""
+          - "2. Cisco NetAcad Login:"
+          - "   - Use your Cisco NetAcad credentials"
+          - "   - Login is required for full functionality"
+          - ""
+          - "3. Known Issues:"
+          - "   - If AppImage fails to launch, check FUSE configuration"
+          - "   - If GUI doesn't appear, check OpenGL libraries"
+          - "   - For segmentation faults, verify XCB libraries"
+          - ""
+          - "4. Troubleshooting:"
+          - "   - Log file: /var/log/packettracer-install.log"
+          - "   - Config: ~/.config/Packet Tracer"
+          - "   - Logs: ~/.cache/packettracer"
+          - ""
+          - "========================================"

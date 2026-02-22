@@ -1,0 +1,50 @@
+---
+# Cisco Packet Tracer Installation Inventory
+# Define your target hosts here
+
+# Packet Tracer servers group
+packettracer_servers:
+  hosts:
+    localhost:
+      ansible_connection: local
+  # vars:
+  #   pt_version: "9.0.0"
+  #   pt_deb_filename: "CiscoPacketTracer_900_Ubuntu_64bit.deb"
+  #   pt_local_path: "{{ ansible_env.HOME }}/Downloads/CiscoPacketTracer_900_Ubuntu_64bit.deb"
+
+# Development/Testing environment
+packettracer_dev:
+  hosts:
+    dev-box-01:
+      ansible_host: 192.168.1.100
+      ansible_user: student
+  vars:
+    pt_environment: "development"
+    pt_cleanup_temp_files: false
+
+# Production environment (computer labs)
+packettracer_prod:
+  hosts:
+    lab-pc-01:
+      ansible_host: 10.0.1.10
+      ansible_user: instructor
+    lab-pc-02:
+      ansible_host: 10.0.1.11
+      ansible_user: instructor
+    lab-pc-03:
+      ansible_host: 10.0.1.12
+      ansible_user: instructor
+  vars:
+    pt_environment: "production"
+    pt_auto_accept_eula: true
+    pt_create_desktop_entry: true
+    pt_verify_checksum: true
+
+# Distrobox container environment
+packettracer_container:
+  hosts:
+    distrobox-ubuntu:
+      ansible_connection: local
+  vars:
+    pt_distrobox_mode: true
+    pt_export_app: true

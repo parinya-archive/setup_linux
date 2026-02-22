@@ -1,0 +1,6 @@
+---
+# tasks file for pinya.cisco_packet_tracer./home/parinya/university/config_linux
+
+- name: Display the value of /home/parinya/university/config_linux_my_variable
+  ansible.builtin.debug:
+    msg: "The value of /home/parinya/university/config_linux_my_variable is {{ /home/parinya/university/config_linux_my_variable }}"

@@ -1,0 +1,70 @@
+---
+argument_specs:
+  main:
+    short_description: Install Cisco Packet Tracer 9 on Ubuntu 24.04 LTS
+    description:
+      - This role installs Cisco Packet Tracer 9 on Ubuntu 24.04 LTS (Noble Numbat).
+      - It handles all dependency issues including libgl1-mesa-glx, FUSE 2, and XCB libraries.
+      - Supports both .deb and AppImage installation methods.
+    author: parinya
+    options:
+      pt_version:
+        description: Packet Tracer version to install
+        type: str
+        default: "9.0.0"
+
+      pt_deb_filename:
+        description: Name of the .deb file
+        type: str
+        default: "CiscoPacketTracer_900_Ubuntu_64bit.deb"
+
+      pt_local_path:
+        description: Local path to the Packet Tracer .deb file
+        type: path
+        default: "{{ ansible_env.HOME }}/Downloads/CiscoPacketTracer_900_Ubuntu_64bit.deb"
+
+      pt_noble_compat_mode:
+        description: Enable Ubuntu 24.04 LTS Noble Numbat compatibility mode
+        type: bool
+        default: true
+
+      pt_auto_accept_eula:
+        description: Automatically accept EULA during installation
+        type: bool
+        default: true
+
+      pt_create_desktop_entry:
+        description: Create desktop entry for application menu
+        type: bool
+        default: true
+
+      pt_configure_fuse:
+        description: Configure FUSE for AppImage support
+        type: bool
+        default: true
+
+      pt_cleanup_temp_files:
+        description: Clean up temporary files after installation
+        type: bool
+        default: true
+
+      pt_verify_checksum:
+        description: Verify downloaded file checksum
+        type: bool
+        default: false
+
+      pt_expected_checksum:
+        description: Expected SHA256 checksum of the .deb file
+        type: str
+        default: ""
+
+      pt_install_method:
+        description: Installation method (deb or appimage)
+        type: str
+        choices: ['deb', 'appimage']
+        default: deb
+
+      pt_force_reinstall:
+        description: Force reinstallation even if already installed
+        type: bool
+        default: false

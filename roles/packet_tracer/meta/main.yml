@@ -1,0 +1,25 @@
+---
+galaxy_info:
+  author: parinya
+  description: Cisco Packet Tracer 9 installation role for Ubuntu 24.04 LTS (Noble Numbat)
+  company: Pinya
+  license: MIT
+  min_ansible_version: "2.14"
+
+  platforms:
+    - name: Ubuntu
+      versions:
+        - noble  # 24.04 LTS
+        - jammy  # 22.04 LTS
+        - focal  # 20.04 LTS
+
+  galaxy_tags:
+    - cisco
+    - packettracer
+    - networking
+    - education
+    - simulation
+    - ubuntu
+    - installer
+
+dependencies: []

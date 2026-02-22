@@ -1,0 +1,37 @@
+---
+# handlers file for pinya.cisco_packet_tracer.packet_tracer
+
+- name: PT reload fuse configuration
+  ansible.builtin.debug:
+    msg: "FUSE configuration updated. User 'user_allow_other' is now enabled."
+
+- name: PT restart desktop database
+  ansible.builtin.command: update-desktop-database "{{ ansible_env.HOME }}/.local/share/applications"
+  changed_when: false
+  become: false
+
+- name: PT update icon cache
+  ansible.builtin.command: gtk-update-icon-cache -f -t "{{ ansible_env.HOME }}/.local/share/icons/hicolor"
+  changed_when: false
+  become: false
+
+- name: PT refresh library cache
+  ansible.builtin.command: ldconfig
+  changed_when: false
+  become: true
+
+- name: PT restart dbus
+  ansible.builtin.service:
+    name: dbus
+    state: restarted
+  become: true
+  when: ansible_service_mgr == 'systemd'
+
+- name: PT cleanup temporary files
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /tmp/pt-ubuntu-deps
+    - /tmp/pt-install-*
+  become: true
